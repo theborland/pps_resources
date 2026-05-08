@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portland Public Schools — Resources</title>
+  <script src="translations.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      color: #1f2933;
+    }
+
+    header {
+      background: #003865;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    header span {
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .logo-wrap {
+      background: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #lang-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 16px;
+      background: #002a4a;
+      flex-shrink: 0;
+      justify-content: flex-end;
+    }
+
+    .lang-btn {
+      padding: 3px 9px;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 12px;
+      background: transparent;
+      color: rgba(255,255,255,0.75);
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+
+    .lang-btn.active {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      border-color: rgba(255,255,255,0.8);
+      font-weight: 600;
+    }
+
+    #search-bar {
+      padding: 10px 16px;
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #search-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+
+    #search-input:focus {
+      outline: none;
+      border-color: #003865;
+    }
+
+    #search-btn {
+      padding: 8px 16px;
+      background: #003865;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    #search-btn:hover {
+      background: #005092;
+    }
+
+    #main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    #stage {
+      flex: 1;
+      overflow: auto;
+      background:
+        radial-gradient(circle at top right, rgba(0, 80, 146, 0.10), transparent 30%),
+        linear-gradient(180deg, #f7fafc 0%, #eef4f8 100%);
+      padding: 24px;
+    }
+
+    .stage-intro {
+      background: #fff;
+      border: 1px solid #dce5ee;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 24px rgba(0, 56, 101, 0.06);
+    }
+
+    .stage-eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #005092;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .stage-intro h2 {
+      font-size: 1.8rem;
+      line-height: 1.15;
+      color: #003865;
+      margin-bottom: 10px;
+    }
+
+    .stage-intro p {
+      max-width: 62ch;
+      color: #556370;
+      line-height: 1.6;
+    }
+
+    #forms-state,
+    #search-empty {
+      font-size: 0.95rem;
+      color: #667685;
+      padding: 6px 0 10px;
+    }
+
+    #forms-state.error {
+      color: #9d2f2f;
+    }
+
+    #search-empty {
+      display: none;
+    }
+
+    #search-empty.visible {
+      display: block;
+    }
+
+    .table-wrap {
+      background: #fff;
+      border: 1px solid #dce5ee;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 8px 20px rgba(0, 56, 101, 0.05);
+      overflow: auto;
+    }
+
+    .resource-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .resource-table th,
+    .resource-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e6edf3;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .resource-table th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #60717f;
+      background: #f6f9fc;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .resource-table tbody tr:hover {
+      background: #fbfdff;
+    }
+
+    .resource-code {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e8eef5;
+      color: #003865;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .resource-title {
+      color: #003865;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .form-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 124px;
+      padding: 7px 10px;
+      border: 1px solid #003865;
+      border-radius: 6px;
+      background: #fff;
+      color: #003865;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .form-link:hover {
+      background: #e8eef5;
+    }
+
+    .form-link.disabled {
+      border-color: #cad3dc;
+      color: #8b98a4;
+      background: #f7f9fb;
+      pointer-events: none;
+    }
+
+    @media (max-width: 700px) {
+      #main {
+        flex-direction: column;
+      }
+
+      #stage {
+        min-height: 48vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-wrap">
+      <img src="SVG-PPS_RGB_Primary_w_tagline-ai.svg" alt="Portland Public Schools logo" style="height: 48px; width: auto;" />
+    </div>
+    <div>
+      <h1 id="header-title">Portland Public Schools — Resources</h1>
+      <span id="header-subtitle">Guardian resources with language-aware document links</span>
+    </div>
+  </header>
+
+  <div id="lang-switcher" aria-label="Language selector"></div>
+
+  <div id="search-bar">
+    <input
+      type="text"
+      id="search-input"
+      placeholder="Search resource titles"
+      autocomplete="off"
+    />
+    <button id="search-btn" type="button">Search</button>
+  </div>
+
+  <div id="main">
+    <div id="stage">
+      <section class="stage-intro">
+        <div class="stage-eyebrow" id="stage-eyebrow">PPS Resource Library</div>
+        <h2 id="stage-title">Guardian resources from the district spreadsheet.</h2>
+        <p id="stage-copy">This first pass reads guardian_documents_wide.csv, keeps only resource items, groups them for easier scanning, and uses the top language switcher to choose the document link.</p>
+      </section>
+
+      <p id="forms-state">Loading resources…</p>
+      <div class="table-wrap">
+        <table class="resource-table" aria-label="Resource table">
+          <thead>
+            <tr>
+              <th id="col-code">Code</th>
+              <th id="col-resource">Resource</th>
+              <th id="col-link">Document</th>
+            </tr>
+          </thead>
+          <tbody id="resource-table-body"></tbody>
+        </table>
+      </div>
+      <p id="search-empty">No resources match this search in the current view.</p>
+    </div>
+
+  </div>
+
+  <script>
+    const LANGUAGE_CONFIG = [
+      { code: "en", label: "English", urlField: "ENGLISH_URL" },
+      { code: "fr", label: "Français", urlField: "FRENCH_URL" },
+      { code: "pt", label: "Português", urlField: "PORTUGUESE_URL" },
+      { code: "es", label: "Español", urlField: "SPANISH_URL" },
+      { code: "ar", label: "العربية", urlField: "ARABIC_URL" },
+      { code: "km", label: "ខ្មែរ", urlField: "KHMER_URL" },
+      { code: "so", label: "Soomaali", urlField: "SOMALI_URL" },
+      { code: "vi", label: "Tiếng Việt", urlField: "VIETNAMESE_URL" },
+    ];
+
+    const formsState = document.getElementById("forms-state");
+    const tableBody = document.getElementById("resource-table-body");
+    const searchInput = document.getElementById("search-input");
+    const searchButton = document.getElementById("search-btn");
+    const searchEmpty = document.getElementById("search-empty");
+    let allForms = [];
+
+    function t(key) {
+      const lang = getCurrentLang();
+      return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS.en[key] || "";
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let index = 0; index < text.length; index += 1) {
+        const char = text[index];
+        const next = text[index + 1];
+
+        if (inQuotes) {
+          if (char === '"' && next === '"') {
+            field += '"';
+            index += 1;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            field += char;
+          }
+        } else if (char === '"') {
+          inQuotes = true;
+        } else if (char === ",") {
+          row.push(field);
+          field = "";
+        } else if (char === "\n") {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+        } else if (char !== "\r") {
+          field += char;
+        }
+      }
+
+      row.push(field);
+      rows.push(row);
+      return rows;
+    }
+
+    function cleanTitle(rawTitle) {
+      return (rawTitle || "Untitled form")
+        .replace(/^[A-Z0-9]+[A-Z]?\s*-\s*ENG\s+/i, "")
+        .replace(/^[A-Z0-9]+[A-Z]?\s*-\s*/i, "")
+        .trim();
+    }
+
+    function normalizeCategory(rawCategory, rawTitle) {
+      const category = (rawCategory || "").trim().toLowerCase();
+      const title = (rawTitle || "").toLowerCase();
+
+      if (title.includes("calendar")) return "annual";
+      if (category.includes("online form") || title.includes("portal")) return "portal";
+      if (category.startsWith("resource")) return "general";
+      return "other";
+    }
+
+    function isMissingValue(value) {
+      return !value || /^missing$/i.test(value.trim());
+    }
+
+    function isResourceRow(item) {
+      const category = item["Resource / Form"] || "";
+      return /^resource/i.test(category.trim());
+    }
+
+    function buildLanguages() {
+      const switcher = document.getElementById("lang-switcher");
+      switcher.innerHTML = "";
+
+      LANGUAGE_CONFIG.forEach((language) => {
+        const button = document.createElement("button");
+        button.className = "lang-btn" + (language.code === "en" ? " active" : "");
+        button.dataset.lang = language.code;
+        button.textContent = language.label;
+        button.addEventListener("click", () => applyTranslation(language.code));
+        switcher.appendChild(button);
+      });
+    }
+
+    function mapRowToForm(row, index) {
+      const titleSource = row["NEW TITLE"] || row["OLD TITLE"] || "Untitled form";
+      const links = {};
+
+      LANGUAGE_CONFIG.forEach((language) => {
+        const url = (row[language.urlField] || "").trim();
+        if (!isMissingValue(url)) {
+          links[language.code] = url;
+        }
+      });
+
+      const availableLanguages = Object.keys(links);
+
+      return {
+        id: `form-${index}`,
+        code: (row["Document Code"] || "").trim() || "Form",
+        title: cleanTitle(titleSource),
+        category: normalizeCategory(row["Resource / Form"], titleSource),
+        rawCategory: (row["Resource / Form"] || "").trim(),
+        links,
+        availableLanguages,
+        keywords: [row["Document Code"], row["OLD TITLE"], row["NEW TITLE"], row["Resource / Form"]].join(" ").toLowerCase(),
+      };
+    }
+
+    function hasAnyLink(form) {
+      return form.availableLanguages.length > 0;
+    }
+
+    function getLanguageLabel(code) {
+      const match = LANGUAGE_CONFIG.find((language) => language.code === code);
+      return match ? match.label : code;
+    }
+
+    function getLinkForCurrentLanguage(form) {
+      const currentLanguage = getCurrentLang();
+
+      if (form.links[currentLanguage]) {
+        return { url: form.links[currentLanguage], isFallback: false };
+      }
+
+      if (form.links.en) {
+        return { url: form.links.en, isFallback: currentLanguage !== "en" };
+      }
+
+      return null;
+    }
+
+    function renderForms() {
+      if (!allForms.length) return;
+
+      const query = searchInput.value.trim().toLowerCase();
+      const visibleForms = allForms.filter((form) => !query || form.keywords.includes(query));
+
+      tableBody.innerHTML = "";
+      searchEmpty.classList.toggle("visible", visibleForms.length === 0);
+      formsState.style.display = "none";
+
+      if (!visibleForms.length) return;
+
+      visibleForms
+        .slice()
+        .sort((left, right) => left.title.localeCompare(right.title))
+        .forEach((form) => {
+          const row = document.createElement("tr");
+
+          const codeCell = document.createElement("td");
+          const code = document.createElement("span");
+          code.className = "resource-code";
+          code.textContent = form.code;
+          codeCell.appendChild(code);
+          row.appendChild(codeCell);
+
+          const titleCell = document.createElement("td");
+          const title = document.createElement("div");
+          title.className = "resource-title";
+          title.textContent = form.title;
+          titleCell.appendChild(title);
+          row.appendChild(titleCell);
+
+          const linkCell = document.createElement("td");
+          const resolvedLink = getLinkForCurrentLanguage(form);
+          const action = document.createElement(resolvedLink ? "a" : "span");
+          action.className = "form-link" + (resolvedLink ? "" : " disabled");
+          action.textContent = resolvedLink
+            ? (resolvedLink.isFallback ? t("openEnglishFallback") : t("openForm"))
+            : t("missingLink");
+
+          if (resolvedLink) {
+            action.href = resolvedLink.url;
+            action.target = "_blank";
+            action.rel = "noopener noreferrer";
+          }
+
+          linkCell.appendChild(action);
+          row.appendChild(linkCell);
+
+          tableBody.appendChild(row);
+        });
+    }
+
+    async function loadForms() {
+      formsState.classList.remove("error");
+      formsState.style.display = "block";
+      formsState.textContent = t("loadingText");
+
+      try {
+        const response = await fetch("guardian_documents_wide.csv");
+        if (!response.ok) throw new Error("Failed to load CSV");
+
+        const csvText = await response.text();
+        const rows = parseCsv(csvText);
+        const headers = rows[0];
+        const items = rows.slice(1).map((row) => {
+          const entry = {};
+          headers.forEach((header, index) => {
+            entry[header] = row[index] || "";
+          });
+          return entry;
+        });
+
+        allForms = items
+          .filter(isResourceRow)
+          .map(mapRowToForm);
+
+        formsState.style.display = "none";
+        renderForms();
+      } catch (error) {
+        console.error(error);
+        formsState.classList.add("error");
+        formsState.textContent = t("loadError");
+      }
+    }
+
+    window.onAppLanguageChanged = () => {
+      renderForms();
+    };
+
+    buildLanguages();
+    searchButton.addEventListener("click", renderForms);
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") renderForms();
+    });
+
+    applyTranslation("en");
+    loadForms();
+  </script>
+</body>
+</html>
